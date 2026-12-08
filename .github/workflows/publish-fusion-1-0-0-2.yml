@@ -1,0 +1,82 @@
+name: Publish verified Fusion standalone plugin
+on:
+  push:
+    branches: [release/fusion-1.0.0.2]
+    paths: ['.github/workflows/publish-fusion-1-0-0-2.yml']
+permissions:
+  contents: write
+concurrency:
+  group: publish-fusion-1-0-0-2
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check exact existing index and verified public package
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$repo" = 2077-SA/FF14-Srank-Dalamud-Releases
+          tag=fusion-v1.0.0.2
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then echo 'Existing plugin release; refusing overwrite'; exit 1; fi
+          gh api "repos/$repo/contents/pluginmaster.json?ref=main" > old-index-response.json
+          mkdir delivery
+          curl --fail --location --silent --show-error --max-time 60 'https://github.com/2077-SA/FF14-Srank-Desktop-Releases/releases/download/v1.0.0/Fusion-1.0.0-Dalamud-CN-API15.zip' -o delivery/AetherGameBridge.zip
+          (cd delivery && echo '0fec3f8a228d6688401dbb70ea73825dfbe3c2ebbf9f1385cde9da965f8380fd  AetherGameBridge.zip' > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          python - <<'PY'
+          import base64,json,pathlib,time,zipfile,re
+          r=json.load(open('old-index-response.json'))
+          assert r['sha']=='cab007f546ea3492a2e4b162d2a186d691453b54', 'Index changed; stop rather than overwrite'
+          rows=json.loads(base64.b64decode(r['content']))
+          assert isinstance(rows,list) and len(rows)==1 and rows[0]['InternalName']=='SrankFlag' and rows[0]['AssemblyVersion']=='1.2.14.6'
+          with zipfile.ZipFile('delivery/AetherGameBridge.zip') as z:
+              names=z.namelist()
+              assert len(names)<=128 and len({n.casefold() for n in names})==len(names)
+              assert all(re.fullmatch(r'[A-Za-z0-9_. -]+',n) and n not in ('.','..') and not n.endswith(('.', ' ')) for n in names)
+              assert not {n.lower() for n in names}&{'dalamud.dll','dalamud.bindings.imgui.dll','ffxivclientstructs.dll','lumina.dll','lumina.excel.dll','interopgenerator.runtime.dll'}
+              assert sum(i.file_size for i in z.infolist())<=256*1024*1024
+              assert {'AetherGameBridge.dll','AetherGameBridge.json','AetherGameBridge.deps.json'}<=set(names) and z.testzip() is None
+              m=json.loads(z.read('AetherGameBridge.json').decode('utf-8-sig'))
+              assert m['InternalName']=='AetherGameBridge' and m['AssemblyVersion']=='1.0.0.2' and m['DalamudApiLevel']==15 and m['ApplicableVersion']=='2026.11.25.0000.0000'
+          url='https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.0.0.2/AetherGameBridge.zip'
+          entry={k:m[k] for k in ('Author','InternalName','AssemblyVersion','DalamudApiLevel','ApplicableVersion','MinimumDalamudVersion','Tags','LoadRequiredState','AcceptsFeedback')}
+          entry.update(Name='FF14 Srank Fusion · 1.0 测试版',Description='Fusion 独立全国服监控、原生地图、排点、传送及本机桥接。API 15；测试发行，请勿同时加载旧 AetherGameBridge。',Punchline='Fusion 独立监控与游戏内工具',RepoUrl='https://github.com/2077-SA/FF14-Srank-Dalamud-Releases',IsHide=False,IsTestingExclusive=False,DownloadLinkInstall=url,DownloadLinkUpdate=url,DownloadLinkTesting=url,LastUpdate=int(time.time()),Changelog='1.0.0.2：Fusion 独立测试版。旧水桶独立更新入口保留。')
+          rows.append(entry)
+          data=(json.dumps(rows,ensure_ascii=False,indent=2)+'\n').encode()
+          pathlib.Path('expected-index.json').write_bytes(data)
+          pathlib.Path('index-update.json').write_text(json.dumps({'message':'release: add verified Fusion 1.0.0.2 standalone update entry','content':base64.b64encode(data).decode(),'sha':r['sha'],'branch':'main'}))
+          PY
+      - name: Upload draft and verify bytes before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"; tag=fusion-v1.0.0.2
+          gh release create "$tag" delivery/* --repo "$repo" --target main --draft --latest=false --title 'Fusion 1.0.0.2 · 卫月 API15 测试版' --notes '独立 Fusion 测试插件；旧 SrankFlag 不变。仅限清单中的固定游戏版本。不与旧 AetherGameBridge 同时加载。'
+          mkdir roundtrip
+          gh release download "$tag" --repo "$repo" --dir roundtrip
+          cmp delivery/AetherGameBridge.zip roundtrip/AetherGameBridge.zip
+          cmp delivery/SHA256SUMS.txt roundtrip/SHA256SUMS.txt
+          gh release edit "$tag" --repo "$repo" --draft=false --prerelease=false --latest=false
+          gh release view "$tag" --repo "$repo" --json isDraft,isPrerelease,url,assets > published.json
+          python - <<'PY'
+          import json
+          r=json.load(open('published.json')); assert not r['isDraft'] and not r['isPrerelease']
+          assert {a['name'] for a in r['assets']}=={'AetherGameBridge.zip','SHA256SUMS.txt'}
+          assert next(a for a in r['assets'] if a['name']=='AetherGameBridge.zip')['digest']=='sha256:0fec3f8a228d6688401dbb70ea73825dfbe3c2ebbf9f1385cde9da965f8380fd'
+          PY
+      - name: Commit index only after public asset verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          gh api "repos/$repo/contents/pluginmaster.json" --method PUT --input index-update.json > index-write.json
+          gh api "repos/$repo/contents/pluginmaster.json?ref=main" > live-index.json
+          python - <<'PY'
+          import json,base64,pathlib
+          assert base64.b64decode(json.load(open('live-index.json'))['content'])==pathlib.Path('expected-index.json').read_bytes()
+          print('PASS Fusion remote index updated; original bucket unchanged.')
+          PY
