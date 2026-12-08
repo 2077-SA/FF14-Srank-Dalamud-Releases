@@ -1,0 +1,69 @@
+name: Publish Fusion 1.8.7 canonical remote update
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-fusion-187.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fusion-canonical-update
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify pinned delivered package
+        run: |
+          set -euo pipefail
+          S=2077-SA/FF14-Srank-Desktop-Releases
+          T=fusion-v1.8.7.0
+          gh release view "$T" -R "$S" --json isDraft,isPrerelease | jq -e '.isDraft==false and .isPrerelease==false'
+          mkdir delivery
+          gh release download "$T" -R "$S" -D delivery
+          cd delivery
+          test "$(find . -type f | wc -l)" -eq 3
+          sha256sum -c SHA256SUMS.txt
+          digest=$(sha256sum AetherGameBridge.zip | cut -d' ' -f1)
+          jq -e --arg digest "$digest" '.buildCommit=="741105a8a65c9b8e50488add2da31ec8e31ebe4e" and .pluginSource=="9e1d1730b9660447f4326036a283109371ae6a1d" and .pluginVersion=="1.8.7.0" and .windowsCiCompiled==true and .publishedPackageSha256==$digest and .liveGameValidated==false' build-evidence.json
+          unzip -t AetherGameBridge.zip
+          unzip -p AetherGameBridge.zip AetherGameBridge.json | jq -e '.InternalName=="AetherGameBridge" and .AssemblyVersion=="1.8.7.0" and .DalamudApiLevel==15 and .IsHide==false'
+      - name: Publish canonical release and verify redownload
+        run: |
+          set -euo pipefail
+          T=fusion-v1.8.7.0
+          if gh release view "$T" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing overwrite'; exit 1
+          fi
+          gh release create "$T" delivery/AetherGameBridge.zip delivery/SHA256SUMS.txt delivery/build-evidence.json -R "$GITHUB_REPOSITORY" --target main --draft --latest=true --title 'FF14 Srank Fusion 1.8.7.0' --notes '修复47只S怪原生地图预设，保留804个候选坐标；点击排点请求目标地图，点击坐标打开对应位置；防止旧资料覆盖完整目录；当前地图匹配时识别分线。不附带地图图片。游戏内实测待确认。'
+          mkdir verified
+          gh release download "$T" -R "$GITHUB_REPOSITORY" -D verified
+          for f in verified/*; do cmp "$f" "delivery/$(basename "$f")"; done
+          test "$(find verified -type f | wc -l)" -eq 3
+          gh release edit "$T" -R "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest=true
+          gh release view "$T" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '.isDraft==false and .isPrerelease==false'
+      - name: Switch only Fusion plugin update index
+        run: |
+          set -euo pipefail
+          git pull --ff-only origin main
+          python - <<'PY'
+          import json,pathlib,time
+          p=pathlib.Path('pluginmaster.json')
+          entries=json.loads(p.read_text(encoding='utf-8-sig'))
+          matches=[e for e in entries if e.get('InternalName')=='AetherGameBridge']
+          assert len(matches)==1 and matches[0]['AssemblyVersion']=='1.8.6.0'
+          e=matches[0]
+          link='https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.8.7.0/AetherGameBridge.zip'
+          e.update(AssemblyVersion='1.8.7.0',Description='全国服 S 怪监控、原生地图排点、跨界传送、智能追踪、快捷返回原服及桌面联动。',DownloadLinkInstall=link,DownloadLinkUpdate=link,DownloadLinkTesting=link,LastUpdate=int(time.time()),Changelog='1.8.7：修复47只S怪的原生地图预设，保留804个候选坐标；点击排点打开目标地图，点击坐标定位；内置资料优先，当前地图匹配时识别分线。Windows CI 已通过，游戏内实测待确认。')
+          p.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add pluginmaster.json
+          git commit -m 'release: publish Fusion 1.8.7.0 via canonical remote update index'
+          git push origin HEAD:main
