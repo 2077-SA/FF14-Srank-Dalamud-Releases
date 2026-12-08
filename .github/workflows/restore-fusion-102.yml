@@ -1,0 +1,39 @@
+name: Restore Fusion 1.0.2 canonical update assets
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-fusion-102.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fusion-102-canonical
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and mirror already tested binary
+        run: |
+          set -euo pipefail
+          S=2077-SA/FF14-Srank-Desktop-Releases
+          T=fusion-v1.0.2.0
+          mkdir delivery
+          gh release download "$T" -R "$S" -D delivery
+          cd delivery
+          sha256sum -c SHA256SUMS.txt
+          echo 'd84a2f0138eaf4101fa2fcd624682ad4343e851e9ad0489baff4d08731258e62  AetherGameBridge.zip' | sha256sum -c
+          unzip -t AetherGameBridge.zip
+          unzip -p AetherGameBridge.zip AetherGameBridge.json | jq -e '.InternalName=="AetherGameBridge" and .AssemblyVersion=="1.0.2.0" and .DalamudApiLevel==15 and .IsHide==false'
+          if gh release view "$T" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists, refusing overwrite'; exit 1
+          fi
+          gh release create "$T" AetherGameBridge.zip SHA256SUMS.txt build-evidence.json -R "$GITHUB_REPOSITORY" --target main --draft --latest=true --title 'FF14 Srank Fusion 1.0.2.0' --notes 'Mirror of verified Windows CI package. Restores the canonical plugin update URL; live game acceptance pending.'
+          mkdir ../verified
+          gh release download "$T" -R "$GITHUB_REPOSITORY" -D ../verified
+          for f in ../verified/*; do cmp "$f" "$(basename "$f")"; done
+          test "$(find ../verified -type f | wc -l)" -eq 3
+          gh release edit "$T" -R "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest=true
+          gh release view "$T" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '.isDraft==false and .isPrerelease==false'
