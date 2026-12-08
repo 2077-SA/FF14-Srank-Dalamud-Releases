@@ -1,0 +1,39 @@
+name: Restore Fusion 1.8.5 canonical update assets
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-fusion-185.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fusion-185-canonical
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify and mirror already tested binary
+        run: |
+          set -euo pipefail
+          S=2077-SA/FF14-Srank-Desktop-Releases
+          T=fusion-v1.8.5.0
+          mkdir delivery
+          gh release download "$T" -R "$S" -D delivery
+          cd delivery
+          sha256sum -c SHA256SUMS.txt
+          echo '51143f76ede7517fa9dad0615fe18254a393bbc979affff931b59dfc85ef64ba  AetherGameBridge.zip' | sha256sum -c
+          unzip -t AetherGameBridge.zip
+          unzip -p AetherGameBridge.zip AetherGameBridge.json | jq -e '.InternalName=="AetherGameBridge" and .AssemblyVersion=="1.8.5.0" and .DalamudApiLevel==15 and .IsHide==false'
+          if gh release view "$T" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists, refusing overwrite'; exit 1
+          fi
+          gh release create "$T" AetherGameBridge.zip SHA256SUMS.txt build-evidence.json -R "$GITHUB_REPOSITORY" --target main --draft --latest=true --title 'FF14 Srank Fusion 1.8.5.0' --notes '新增游戏状态栏入口；完善国服合区目录识别及选服诊断；新增可选兼容传送引擎。未知布局仍需手动选服，游戏内效果待实测。'
+          mkdir ../verified
+          gh release download "$T" -R "$GITHUB_REPOSITORY" -D ../verified
+          for f in ../verified/*; do cmp "$f" "$(basename "$f")"; done
+          test "$(find ../verified -type f | wc -l)" -eq 3
+          gh release edit "$T" -R "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest=true
+          gh release view "$T" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '.isDraft==false and .isPrerelease==false'
