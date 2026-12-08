@@ -30,5 +30,30 @@
     "IconUrl": "https://raw.githubusercontent.com/2077-SA/FF14-Srank-Dalamud-Releases/main/icon.png",
     "LastUpdate": 1796551374,
     "Changelog": "1.2.14.6：新增出生出货弹窗（右上角 toast，可订阅/前往/忽略）与 47 只 S 怪候选点位图全图/局部查看；右键服务器或怪名表头可直接勾选筛选项。"
+  },
+  {
+    "Author": "Aether",
+    "InternalName": "AetherGameBridge",
+    "AssemblyVersion": "1.0.0.2",
+    "DalamudApiLevel": 15,
+    "ApplicableVersion": "2026.11.25.0000.0000",
+    "MinimumDalamudVersion": "15.0.4.2",
+    "Tags": [
+      "Aether",
+      "Srank"
+    ],
+    "LoadRequiredState": 1,
+    "AcceptsFeedback": false,
+    "Name": "FF14 Srank Fusion · 1.0 测试版",
+    "Description": "Fusion 独立全国服监控、原生地图、排点、传送及本机桥接。API 15；测试发行，请勿同时加载旧 AetherGameBridge。",
+    "Punchline": "Fusion 独立监控与游戏内工具",
+    "RepoUrl": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.0.0.2/AetherGameBridge.zip",
+    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.0.0.2/AetherGameBridge.zip",
+    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.0.0.2/AetherGameBridge.zip",
+    "LastUpdate": 1796710383,
+    "Changelog": "1.0.0.2：Fusion 独立测试版。旧水桶独立更新入口保留。"
   }
 ]
