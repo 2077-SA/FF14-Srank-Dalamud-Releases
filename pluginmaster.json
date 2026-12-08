@@ -34,7 +34,7 @@
   {
     "Author": "Aether",
     "InternalName": "AetherGameBridge",
-    "AssemblyVersion": "1.0.0.2",
+    "AssemblyVersion": "1.0.1.0",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "2026.11.25.0000.0000",
     "MinimumDalamudVersion": "15.0.4.2",
@@ -44,16 +44,16 @@
     ],
     "LoadRequiredState": 1,
     "AcceptsFeedback": false,
-    "Name": "FF14 Srank Fusion · 1.0 测试版",
-    "Description": "Fusion 独立全国服监控、原生地图、排点、传送及本机桥接。API 15；测试发行，请勿同时加载旧 AetherGameBridge。",
+    "Name": "FF14 Srank Fusion · 1.0.1 远程测试版",
+    "Description": "Fusion 全国服监控、桥接重连、原生菜单与地图入口。实际游戏验收尚未完成。",
     "Punchline": "Fusion 独立监控与游戏内工具",
     "RepoUrl": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.0.0.2/AetherGameBridge.zip",
-    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.0.0.2/AetherGameBridge.zip",
-    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.0.0.2/AetherGameBridge.zip",
-    "LastUpdate": 1796710383,
-    "Changelog": "1.0.0.2：Fusion 独立测试版。旧水桶独立更新入口保留。"
+    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Desktop-Releases/releases/download/v1.0.1/Fusion-1.0.1-Dalamud-CN-API15.zip",
+    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Desktop-Releases/releases/download/v1.0.1/Fusion-1.0.1-Dalamud-CN-API15.zip",
+    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Desktop-Releases/releases/download/v1.0.1/Fusion-1.0.1-Dalamud-CN-API15.zip",
+    "LastUpdate": 1796714619,
+    "Changelog": "1.0.1：四大区筛选、桥接重连及游戏原生菜单；已完成自动化构建，游戏内验收待确认。"
   }
 ]
