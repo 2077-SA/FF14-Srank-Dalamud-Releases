@@ -1,0 +1,76 @@
+name: Publish verified standalone Fusion 1.8.11
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-fusion-1811-verified.yml']
+permissions:
+  contents: write
+concurrency:
+  group: fusion-canonical-update
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retrieve authorized release-only artifact and verify all hashes
+        run: |
+          set -euo pipefail
+          # Short-lived read-only transport URL for the exact release assets, not private source.
+          curl -fsSL --retry 2 'https://sdmntpreastus.oaiusercontent.com/files/00000000-3080-81f9-9888-f2d0d665445f/raw?se=2026-12-09T05%3A39%3A20Z&sp=r&sv=2026-06-06&sr=b&scid=7a72fa9e-3e5f-52da-995c-6654c95ed61c&skoid=e96cf01c-9c0f-4e27-b41e-0f2e435e6532&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-08T14%3A58%3A02Z&ske=2026-12-09T14%3A58%3A02Z&sks=b&skv=2026-06-06&sig=hy02AGIqWs717MWBDkj1/Xbx4w6R3E2c9gD8L1wuSWU%3D' -o delivery.zip
+          echo '21eadbbb870fe7a62eb3bea5514277182663973e118e8b51dcd3b6e7216abe40  delivery.zip' | sha256sum -c -
+          mkdir delivery
+          unzip -q delivery.zip -d delivery
+          cd delivery
+          test "$(find . -type f | wc -l)" -eq 3
+          sha256sum -c SHA256SUMS.txt
+          echo 'f33993d0bb47882e707cdf322a8cf052216ce78a448584d8315bbc5612f183e1  AetherGameBridge.zip' | sha256sum -c -
+          jq -e '.pluginCommit=="a6e6f62278e576bb73a7f1b2a3bfec9f0053bba4" and .pluginVersion=="1.8.11.0" and .windowsCiCompiled==true and .scopeRegression==true and .sdkAssembly=="15.0.4.2" and .publishedPackageSha256=="f33993d0bb47882e707cdf322a8cf052216ce78a448584d8315bbc5612f183e1" and .liveGameValidated==false' build-evidence.json
+          unzip -t AetherGameBridge.zip
+          unzip -p AetherGameBridge.zip AetherGameBridge.json | jq -e '.InternalName=="AetherGameBridge" and .AssemblyVersion=="1.8.11.0" and .DalamudApiLevel==15'
+          python - <<'PY'
+          import json,hashlib,zipfile
+          e=json.load(open('build-evidence.json'))
+          with zipfile.ZipFile('AetherGameBridge.zip') as z:
+              assert set(z.namelist())==set(e['candidateHashes'])
+              for name,digest in e['candidateHashes'].items():
+                  assert hashlib.sha256(z.read(name)).hexdigest()==digest
+          PY
+      - name: Publish new version with repository-local permission
+        run: |
+          set -euo pipefail
+          T=fusion-v1.8.11.0
+          jq -e '[.[]|select(.InternalName=="AetherGameBridge" and .AssemblyVersion=="1.8.10.0")]|length==1' pluginmaster.json
+          if gh release view "$T" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo 'Release exists; refusing overwrite'; exit 1; fi
+          gh release create "$T" delivery/AetherGameBridge.zip delivery/SHA256SUMS.txt delivery/build-evidence.json -R "$GITHUB_REPOSITORY" --target main --draft --title 'FF14 Srank Fusion 1.8.11.0' --notes '1.8.11：动态数量统计；Sonar 打开地图与规划前往；独立聊天快捷按钮与出货弹窗关闭设置。Windows SDK 编译及统计回归通过，游戏实测待确认。'
+          mkdir verified
+          gh release download "$T" -R "$GITHUB_REPOSITORY" -D verified
+          for f in delivery/*; do cmp "$f" "verified/$(basename "$f")"; done
+          gh release edit "$T" -R "$GITHUB_REPOSITORY" --draft=false --prerelease=false --latest=true
+          gh release view "$T" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '.isDraft==false and .isPrerelease==false'
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/$T/AetherGameBridge.zip" -o verified/public.zip
+          cmp delivery/AetherGameBridge.zip verified/public.zip
+      - name: Update only canonical Fusion plugin index
+        run: |
+          set -euo pipefail
+          git pull --ff-only origin main
+          python - <<'PY'
+          import json,pathlib,time
+          p=pathlib.Path('pluginmaster.json')
+          entries=json.loads(p.read_text(encoding='utf-8-sig'))
+          matches=[e for e in entries if e.get('InternalName')=='AetherGameBridge']
+          assert len(matches)==1 and matches[0]['AssemblyVersion']=='1.8.10.0'
+          url='https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.8.11.0/AetherGameBridge.zip'
+          matches[0].update(AssemblyVersion='1.8.11.0',DownloadLinkInstall=url,DownloadLinkUpdate=url,DownloadLinkTesting=url,LastUpdate=int(time.time()),Changelog='1.8.11：动态数量统计；Sonar 打开地图与规划前往；独立聊天按钮和出货弹窗设置。Windows CI 通过，游戏实测待确认。')
+          p.write_text(json.dumps(entries,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add pluginmaster.json
+          git commit -m 'release: switch only Fusion to 1.8.11.0'
+          git push origin HEAD:main
