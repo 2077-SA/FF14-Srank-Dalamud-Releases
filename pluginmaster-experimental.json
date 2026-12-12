@@ -2,7 +2,7 @@
   {
     "Author": "Aether",
     "InternalName": "AetherGameBridge",
-    "AssemblyVersion": "1.9.1.15",
+    "AssemblyVersion": "1.9.1.16",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "2026.11.25.0000.0000",
     "MinimumDalamudVersion": "15.0.4.2",
@@ -18,11 +18,11 @@
     "RepoUrl": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.1.15-experimental/AetherGameBridge.zip",
-    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.1.15-experimental/AetherGameBridge.zip",
-    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.1.15-experimental/AetherGameBridge.zip",
-    "LastUpdate": 1797092051,
-    "Changelog": "1.9.1.15 Experimental：重构宠物踩点专用召唤、坐骑及起飞状态机；新增宠物稳定确认、坐骑无限重试及已解锁坐骑备用；新增原生动作状态诊断、起飞接驳及恢复测试。农怪模块保持不变。",
+    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.1.16-experimental/AetherGameBridge.zip",
+    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.1.16-experimental/AetherGameBridge.zip",
+    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.1.16-experimental/AetherGameBridge.zip",
+    "LastUpdate": 1797092795,
+    "Changelog": "1.9.1.16 Experimental：修复宠物踩点候选点地面投影失败阻塞坐骑召唤；新增多级地面查询、分批核验、失败点记录和诊断信息。",
     "IconUrl": "https://raw.githubusercontent.com/2077-SA/FF14-Srank-Dalamud-Releases/main/assets/fusion-crystal-radar.png"
   }
 ]
