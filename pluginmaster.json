@@ -34,7 +34,7 @@
   {
     "Author": "Aether",
     "InternalName": "AetherGameBridge",
-    "AssemblyVersion": "1.10.0.1",
+    "AssemblyVersion": "1.9.2.0",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "2026.11.25.0000.0000",
     "MinimumDalamudVersion": "15.0.4.2",
@@ -50,11 +50,11 @@
     "RepoUrl": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.1/AetherGameBridge.zip",
-    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.1/AetherGameBridge.zip",
-    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.1/AetherGameBridge.zip",
-    "LastUpdate": 1797105130,
-    "Changelog": "1.10.0.1：恢复监控室实际数据源显示，保留原有 Bear/Nest 双源算法。Windows 编译及回归检查通过；游戏内待验证。",
+    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.2.0/AetherGameBridge.zip",
+    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.2.0/AetherGameBridge.zip",
+    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.9.2.0/AetherGameBridge.zip",
+    "LastUpdate": 1797105576,
+    "Changelog": "1.9.2.0：新增监控室当前使用的数据源显示，支持 Bear、Nest、混合来源和缓存状态识别。",
     "IconUrl": "https://raw.githubusercontent.com/2077-SA/FF14-Srank-Dalamud-Releases/main/assets/fusion-crystal-radar.png"
   }
 ]
