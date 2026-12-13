@@ -34,7 +34,7 @@
   {
     "Author": "Aether",
     "InternalName": "AetherGameBridge",
-    "AssemblyVersion": "1.10.0.14",
+    "AssemblyVersion": "1.10.0.15",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "2026.11.25.0000.0000",
     "MinimumDalamudVersion": "15.0.4.2",
@@ -50,11 +50,11 @@
     "RepoUrl": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.14/AetherGameBridge.zip",
-    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.14/AetherGameBridge.zip",
-    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.14/AetherGameBridge.zip",
-    "LastUpdate": 1797175896,
-    "Changelog": "1.10.0.14：优化预设候选双列布局及四大区多选筛选。",
+    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.15/AetherGameBridge.zip",
+    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.15/AetherGameBridge.zip",
+    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.10.0.15/AetherGameBridge.zip",
+    "LastUpdate": 1797176759,
+    "Changelog": "1.10.0.15：优化星轨采集结束状态保护，移除强制关闭窗口，增加稳定等待和超时提醒。",
     "IconUrl": "https://raw.githubusercontent.com/2077-SA/FF14-Srank-Dalamud-Releases/main/assets/fusion-crystal-radar.png"
   }
 ]
