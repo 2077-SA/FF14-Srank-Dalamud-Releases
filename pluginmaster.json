@@ -34,7 +34,7 @@
   {
     "Author": "Aether",
     "InternalName": "AetherGameBridge",
-    "AssemblyVersion": "1.13.0.30",
+    "AssemblyVersion": "1.13.0.31",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "2026.11.25.0000.0000",
     "MinimumDalamudVersion": "15.0.4.2",
@@ -50,11 +50,11 @@
     "RepoUrl": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.13.0.30/AetherGameBridge.zip",
-    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.13.0.30/AetherGameBridge.zip",
-    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.13.0.30/AetherGameBridge.zip",
-    "LastUpdate": 1798907738,
-    "Changelog": "- 速览新增六套独立视觉：液态玻璃、曜石黑、极地白、午夜蓝、钛金灰和低饱和紫罗兰。各自拥有不同圆角、卡片、边线、导航和进度条造型。\n- 同步适配 ET 折叠条、实时狩猎、协作施工、跨服收藏、每日统计和经典速览主题。\n- 保留现有紧凑布局、窗口位置锁定、折叠动画、全部操作；未增加新的模糊渲染、网络请求或贴图。\n- Windows 完整编译及自动化回归通过；尚未游戏内实机视觉验证。对应源码随版本提供。",
+    "DownloadLinkInstall": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.13.0.31/AetherGameBridge.zip",
+    "DownloadLinkUpdate": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.13.0.31/AetherGameBridge.zip",
+    "DownloadLinkTesting": "https://github.com/2077-SA/FF14-Srank-Dalamud-Releases/releases/download/fusion-v1.13.0.31/AetherGameBridge.zip",
+    "LastUpdate": 1798912057,
+    "Changelog": "- 紫罗兰改为深靛蓝紫，柔和灰薰衣草强调色与利落的速览小圆角。\n- 极地白改为低亮度暖灰，约降低默认背景相对亮度 38%，限制过亮卡片，统一主界面、速览、都市传送网、跨界及雷达色板。\n- 主监控室新增四大区识别色：陆行鸟金色、莫古力紫色、猫小胖青绿色、豆豆柴蓝色；表头、小区分组、普通服务器行及监听范围同步适配，保留施工、出货、G 与焦点状态优先级。\n- 83 项自动化构建及回归检查通过，尚未游戏内实机视觉验证。对应源码随版本提供。",
     "IconUrl": "https://raw.githubusercontent.com/2077-SA/FF14-Srank-Dalamud-Releases/main/assets/fusion-crystal-radar.png"
   }
 ]
